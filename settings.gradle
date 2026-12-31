@@ -21,8 +21,28 @@ dependencyResolutionManagement {
     repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS
     rulesMode = RulesMode.FAIL_ON_PROJECT_RULES
     repositories {
+        mavenLocal()
         mavenCentral()
+        maven {
+            name = "Maven for PR #503" // https://github.com/neoforged/FancyModLoader/pull/503
+            url = uri("https://prmaven.neoforged.net/FancyModLoader/pr503")
+            content {
+                includeModule("net.neoforged.fancymodloader", "earlydisplay")
+                includeModule("net.neoforged.fancymodloader", "junit-fml")
+                includeModule("net.neoforged.fancymodloader", "loader")
+            }
+        }
     }
+
+    // The net.neoforged.moddev.repositories plugin prepends its own repositories (among
+    // them "Mojang Meta", which serves minecraft-dependencies from the remote) with
+    // sortFirst while it is applied, which happens before this block runs. That remote
+    // minecraft-dependencies still pins the older, unpatched LWJGL and would otherwise
+    // shadow the patched version published to maven local. Move maven local to the front
+    // so the locally published metadata wins.
+    def mavenLocalRepo = repositories.mavenLocal()
+    repositories.remove(mavenLocalRepo)
+    repositories.add(0, mavenLocalRepo)
 }
 
 if (rootProject.name.toLowerCase(Locale.ROOT) == "neoforge") {
